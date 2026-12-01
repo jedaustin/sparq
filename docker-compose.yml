@@ -1,0 +1,27 @@
+services:
+  web:
+    build: .
+    image: sparq-demo-web:latest
+    container_name: sparq-demo
+    ports:
+      # Default 8080. On app-twingeckos.com set WEB_PORT=172.17.0.1:8087 in .env
+      - "${WEB_PORT:-8080}:80"
+    depends_on:
+      - mailer
+    restart: unless-stopped
+
+  mailer:
+    build: ./mailer
+    image: sparq-demo-mailer:latest
+    container_name: sparq-mailer
+    # Values come from a .env file next to this one (see .env.example).
+    # Without SMTP_HOST the form falls back to opening the visitor's mail app.
+    environment:
+      MAIL_TO: ${MAIL_TO:-ldubois@sparqaz.com}
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_SECURITY: ${SMTP_SECURITY:-starttls}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASS: ${SMTP_PASS:-}
+      MAIL_FROM: ${MAIL_FROM:-}
+    restart: unless-stopped
