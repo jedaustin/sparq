@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Build the static Sparq demo site into ./site from page definitions below."""
-import os, datetime
+import os, datetime, hashlib
 
 OUT = os.path.join(os.path.dirname(__file__), "site")
 
@@ -47,6 +47,11 @@ def icon(name, cls="ico"):
 def ul(items, cls="checklist"):
     return f'<ul class="{cls}">' + "".join(f"<li>{icon('check','li-ico')}<span>{i}</span></li>" for i in items) + "</ul>"
 
+def ver(rel):
+    # short content hash so browsers fetch a new copy whenever the file changes
+    with open(os.path.join(OUT, rel), "rb") as f:
+        return hashlib.sha1(f.read()).hexdigest()[:8]
+
 def page(fname, title, desc, body):
     links = "".join(
         f'<li><a href="{h}"{" aria-current=\"page\"" if h == fname else ""}>{t}</a></li>' for h, t in NAV
@@ -56,6 +61,7 @@ def page(fname, title, desc, body):
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<script>document.documentElement.className += " js";</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{title} | SPARQ Technologies | Managed IT</title>
 <meta name="description" content="{desc}">
@@ -64,7 +70,7 @@ def page(fname, title, desc, body):
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&family=Space+Grotesk:wght@400;500;600&family=Libre+Baskerville&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/styles.css">
+<link rel="stylesheet" href="css/styles.css?v={ver('css/styles.css')}">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -98,7 +104,7 @@ def page(fname, title, desc, body):
     <p class="footer-copy">&copy; {year} Sparq Technologies. All rights reserved.</p>
   </div>
 </footer>
-<script src="js/main.js" defer></script>
+<script src="js/main.js?v={ver('js/main.js')}" defer></script>
 </body>
 </html>
 """
@@ -143,7 +149,7 @@ home = f"""<section class="hero">
       </div>
     </div>
     <div class="hero-mark" aria-hidden="true">
-      <div class="ring"><img src="img/mark.png" alt="" width="290" height="334"></div>
+      <div class="ring"><span class="orbit"></span><span class="orbit orbit-2"></span><img src="img/mark.png" alt="" width="290" height="334"></div>
     </div>
   </div>
 </section>
