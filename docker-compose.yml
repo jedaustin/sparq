@@ -1,7 +1,8 @@
 services:
   web:
     build: .
-    image: sparq-demo-web:latest
+    image: sparq-demo-web:local
+    pull_policy: build
     container_name: sparq-demo
     ports:
       # Default 8080. On app-twingeckos.com set WEB_PORT=172.17.0.1:8087 in .env
@@ -12,7 +13,8 @@ services:
 
   mailer:
     build: ./mailer
-    image: sparq-demo-mailer:latest
+    image: sparq-demo-mailer:local
+    pull_policy: build
     container_name: sparq-mailer
     # Values come from a .env file next to this one (see .env.example).
     # Without SMTP_HOST the form falls back to opening the visitor's mail app.

@@ -5,7 +5,8 @@
 services:
   web:
     build: .
-    image: sparq-demo-web:latest
+    image: sparq-demo-web:local
+    pull_policy: build
     container_name: sparq-demo
     ports:
       # Only reachable on the Docker bridge, so Nginx Proxy Manager can reach it
@@ -17,7 +18,8 @@ services:
 
   mailer:
     build: ./mailer
-    image: sparq-demo-mailer:latest
+    image: sparq-demo-mailer:local
+    pull_policy: build
     container_name: sparq-mailer
     environment:
       MAIL_TO: ${MAIL_TO:-ldubois@sparqaz.com}
